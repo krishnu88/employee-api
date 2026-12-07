@@ -9,6 +9,8 @@ import org.springframework.stereotype.Component;
 
 //Spring Security handles unauthorized requests before they reach your controller. So we need to configure an AuthenticationEntryPoint.
 //it's responsibilty is to hanle situations where user tries to access a endpoint but is'int authorized to do so!
+
+
 @Component
 public class CustomAuthenticationEntryPoint implements AuthenticationEntryPoint{
     @Override 

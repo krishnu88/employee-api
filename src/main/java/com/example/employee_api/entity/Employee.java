@@ -1,11 +1,21 @@
 package com.example.employee_api.entity;
+
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
 import jakarta.persistence.Id;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
 @Entity
 @Table(name="employee")
+@Getter
+@Setter
+@AllArgsConstructor
+@NoArgsConstructor
 public class Employee{
     @Id //tells that the column to which it is applied is primary key
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -15,43 +25,7 @@ public class Employee{
     private String department;
     private Double salary;
     private String name;
-    public Long getId() {
-        return id;
-    }
-    public void setId(Long id) {
-        this.id = id;
-    }
-    public String getEmail() {
-        return email;
-    }
-    public void setEmail(String email) {
-        this.email = email;
-    }
-    public String getDepartment() {
-        return department;
-    }
-    public void setDepartment(String department) {
-        this.department = department;
-    }
-    public Double getSalary() {
-        return salary;
-    }
-    public void setSalary(Double salary) {
-        this.salary = salary;
-    }
-    public String getName() {
-        return name;
-    }
-    public void setName(String name) {
-        this.name = name;
-    }
-    public Employee(String email, String department, Double salary, String name) {
-        this.email = email;
-        this.department = department;
-        this.salary = salary;
-        this.name = name;
-    }
-    public Employee() {
-    }
-    
 }
+//Lombok is a Java library that reduces boilerplate code by automatically generating commonly required methods through annotations.
+//The methods are genarted by java during annotation processing.
+//@Data annotation is combination of getter,setter,tostring,equalsandhashcode,reqargsconstructor

@@ -97,7 +97,10 @@ private final JwtService jwtService;
     //this endpoint is used to map requests for resfresh token
     @PostMapping("/refresh")
     public ResponseEntity<?> refreshToken(@RequestBody RefreshRequest refreshRequest){
-            AuthResponse authResponse=refreshTokenService.refreshAccesToken(refreshRequest.getRefreshToken());
+            AuthResponse authResponse=refreshTokenService.refreshAccessToken(
+                    refreshRequest.getAccessToken(),
+                    refreshRequest.getRefreshToken()
+            );
             //getRefreshToken will give both refreshToken and accessToken so authResponse will contain both of them
             return ResponseEntity.ok(authResponse);
         }

@@ -8,6 +8,9 @@ import javax.crypto.SecretKey;
 import org.springframework.security.core.userdetails.UserDetails;
 import io.jsonwebtoken.Jwts;
 import java.util.Date;
+import io.jsonwebtoken.ExpiredJwtException;
+import io.jsonwebtoken.Claims;
+
 //Jwtservice will do the following things:
 //Generate a token.
 // Extract username from a token.
@@ -76,12 +79,22 @@ public class JwtService {
         final String username=extractUsername(token);
         return username.equals(userdetails.getUsername()) && !isTokenExpired(token);
     }
+
     public Boolean isTokenExpired(String token){
         //before method checks whether the expiry time is earlier than current time.
         //true means token has expired 
         //false means token hasn't expired
-          return extractExpiration(token).before(new Date());
+        try {
+            return extractExpiration(token).before(new Date());
+        }
+        catch(ExpiredJwtException e){
+            return true;
+        }
     }
+
+    //jwt will check the token expiration during token parsing
+    //if the token has expired , the parseSignedClaims will throw ExpiredJwtException
+
     private Date extractExpiration(String token){
         return Jwts.parser()
         .verifyWith(getSignInKey())
@@ -105,6 +118,20 @@ public class JwtService {
             .parseSignedClaims(token)
             .getPayload()
             .get("role",String.class);
+    }
+    //A java method with return type must either return the required type or throw an exception on every possible execution path!
+    public Claims extractClaimsFromExpiredToken(String token){
+        try{
+                Jwts.parser()
+                        .verifyWith(getSignInKey())
+                        .build()
+                        .parseSignedClaims(token);
+                //if token has'nt expired,then we cannot move forward so we intentionally throw exception here.
+                throw new IllegalArgumentException("Access Denied!Please try after some time!");
+
+        } catch (ExpiredJwtException e) {
+            return e.getClaims();
+        }
     }
 }
 

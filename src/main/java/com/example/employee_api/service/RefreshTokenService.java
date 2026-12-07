@@ -3,6 +3,8 @@ import java.security.SecureRandom;
 import java.security.MessageDigest;
 import java.util.Base64;
 import java.time.LocalDateTime;
+
+import io.jsonwebtoken.Claims;
 import org.springframework.http.HttpStatus;
 import com.example.employee_api.dto.AuthResponse;
 import com.example.employee_api.entity.RefreshToken;
@@ -18,7 +20,7 @@ import com.example.employee_api.repository.RefreshTokenRepository;
 //hash the token using sha256 to store it securly
 //validate the refrsh token when new access token is requested from client
 //revoke old refresh token during rotation or logouts
-@Service 
+@Service
 public class RefreshTokenService {
         private final RefreshTokenRepository refreshTokenRepository;
         private final JwtService jwtService;
@@ -91,14 +93,27 @@ public class RefreshTokenService {
         }
         //refresh token rotation
         @Transactional
-        public AuthResponse refreshAccesToken(String rawToken){
+        public AuthResponse refreshAccessToken(String oldAccessToken,String rawToken){
+            Claims claims= jwtService.extractClaimsFromExpiredToken(oldAccessToken);
+            String email=claims.getSubject();
+// Once you've added these changes, we'll validate the refresh token and compare its associated user's email with the email extracted from the access token.
+// This comparison is essential: otherwise, someone could send an expired access token belonging to one user and a valid refresh token belonging to another.
             //validate the incoming refreshToken
             RefreshToken oldToken=checkRefreshToken(rawToken);
             //revoke the old refresh token
-            oldToken.setRevoked(true);
-            refreshTokenRepository.save(oldToken);
             //get the user associated with old refresh token
             User user=oldToken.getUser();
+            //we do this as a security check
+            //user a and user b suppose there are two users one sends expired access token of user a and valid refresh token of user b
+            //This prevents someone from combining tokens belonging to different users.
+            if(!user.getEmail().equals(email)){
+                throw new InvalidRefreshTokenException(
+                        "Access token and refresh token belong to different users"
+                );
+            }
+            oldToken.setRevoked(true);
+
+            refreshTokenRepository.save(oldToken);
             //generate new access token
             String accessToken=jwtService.generateToken(user);
             //generate and store a new refresh token
