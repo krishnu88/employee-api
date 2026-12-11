@@ -7,7 +7,7 @@ import java.util.*;
 @RequestMapping("/api/employees")
 public class EmployeeController {
     private final EmployeeService employeeService;
-    //depdency injection using constructor
+    //dependency injection using constructor
     public EmployeeController(EmployeeService employeeService){
         this.employeeService=employeeService;
     }

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+    <!--Logger: The thing that generates log messages-->
+    <!-- Logging configuration: The instructions that tell the application where and how to store those messages.-->
+        <!-- Console logging -->
+    <appender name="CONSOLE"
+              class="ch.qos.logback.core.ConsoleAppender">
+
+        <encoder>
+            <pattern>%d{yyyy-MM-dd HH:mm:ss} %-5level [%thread] %logger{36} - %msg%n</pattern>
+        </encoder>
+    </appender>
+    <!--tells Logback write logs messages into files and support rotating those files-->
+    <!-- Daily rolling file logging -->
+    <appender name="DAILY_FILE"
+              class="ch.qos.logback.core.rolling.RollingFileAppender"><!--Writes logs to files and supports rotation-->
+        <file>logs/employee-api.log</file>
+
+        <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+
+            <fileNamePattern>logs/employee-api-%d{yyyy-MM-dd}.log</fileNamePattern>
+
+            <maxHistory>30</maxHistory>
+
+        </rollingPolicy>
+
+        <encoder>
+            <pattern>%d{yyyy-MM-dd HH:mm:ss} %-5level [%thread] %logger{36} - %msg%n</pattern>
+        </encoder>
+
+    </appender>
+
+    <root level="INFO">
+        <appender-ref ref="CONSOLE"/>
+        <appender-ref ref="DAILY_FILE"/>
+    </root>
+<!--    - Log rotation: Moving the current log file's contents into a dated file when the rollover happens, and starting a fresh active log file.-->
+<!--    - Archive file: The dated file that stores the logs from a previous period (in our case, a previous day).-->
+</configuration>
+<!--        - @Slf4j → creates the logger object for you.-->
+<!--        - log → the actual logger object that you use.-->
+<!--        - log.info() → generates an INFO-level log message.-->
+<!--        - Logback → receives that message and writes it to the destinations configured in your XML file.-->

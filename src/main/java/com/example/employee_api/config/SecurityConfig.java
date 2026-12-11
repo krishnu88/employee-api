@@ -12,7 +12,7 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
-
+import org.springframework.boot.web.servlet.FilterRegistrationBean;
 @Configuration
 public class SecurityConfig {
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
@@ -27,9 +27,21 @@ public class SecurityConfig {
         return new BCryptPasswordEncoder();
     }
     //now we need to define which endpoints are protected that is require authentication and which are public
+    @Bean
+    public FilterRegistrationBean<JwtAuthenticationFilter> jwtFilterRegistration(
+            JwtAuthenticationFilter filter) {
 
+        FilterRegistrationBean<JwtAuthenticationFilter> registration =
+                new FilterRegistrationBean<>(filter);
+
+        registration.setEnabled(false);
+
+        return registration;
+    }
     @Bean 
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception{
+        //HttpSecurity is an object through which we configure Spring Security.
+        //We use it to define the security behaviour of our application.
         http
             .csrf(csrf->csrf.disable())
             //Don't maintain a login session on the server. Each request must provide its own authentication token.
@@ -76,6 +88,7 @@ public class SecurityConfig {
     //AuthenticationConfiguration provides Spring Security's configured AuthenticationManager
     //AuthenticationManager = The component that authenticates users.
     // AuthenticationConfiguration = Provides access to the configured manager.
+    //This exposes Spring Security's configured AuthenticationManager as a bean.
     @Bean 
     public AuthenticationManager authenticationManager(AuthenticationConfiguration config) throws Exception{
         return config.getAuthenticationManager();

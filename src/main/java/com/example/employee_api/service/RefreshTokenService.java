@@ -18,7 +18,7 @@ import com.example.employee_api.repository.RefreshTokenRepository;
 //this class will do four main ops
 //generate new refresh token
 //hash the token using sha256 to store it securly
-//validate the refrsh token when new access token is requested from client
+//validate the refresh token when new access token is requested from client
 //revoke old refresh token during rotation or logouts
 @Service
 public class RefreshTokenService {

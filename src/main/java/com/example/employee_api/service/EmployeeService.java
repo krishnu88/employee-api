@@ -3,6 +3,8 @@ import org.springframework.stereotype.Service;
 import java.util.*;
 import com.example.employee_api.entity.Employee;
 import com.example.employee_api.repository.EmployeeRepository;
+import lombok.extern.slf4j.Slf4j;
+@Slf4j
 @Service
 public class EmployeeService {
         //this holds the object of our employeeRepository using this object  we can access the methdos provided by employeeRepository
@@ -14,15 +16,23 @@ public class EmployeeService {
         }
         //creates an Employee
         public Employee creatEmployee(Employee employee){
-            return employeeRepository.save(employee);
+            log.info("Creating a new employee");
+            Employee savedEmployee = employeeRepository.save(employee);
+            log.info("Employee created successfully with id: {}", savedEmployee.getId());
+            return savedEmployee;
         }
         //fetches all the Employees stored in database
         public List<Employee> getEmployees(){
             return employeeRepository.findAll();
         }
         //fetch employee by Id
-        public Employee getEmployeeById(Long id){
-            return employeeRepository.findById(id).orElseThrow(()->new RuntimeException("Employee Not Found!"));
+        public Employee getEmployeeById(Long id) {
+            log.info("Searching for employee with id: {}", id);
+            return employeeRepository.findById(id)
+                    .orElseThrow(() -> {
+                        log.warn("Employee not found with id: {}", id);
+                        return new RuntimeException("Employee Not Found!");
+                    });
         }
         //update employee using their Id
         public Employee updatEmployee(Long id,Employee employee){
@@ -41,42 +51,7 @@ public class EmployeeService {
             employeeRepository.deleteById(id);
         }
 }
-
-// {
-//     "email":"admin@gmail.com",
-//     "password": "Admin@12345"
-// }
-// {
-//     "statusCode": 200,
-//     "status": "SUCCESS",
-//     "message": "Login successful",
-//     "accessToken": "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhZG1pbkBnbWFpbC5jb20iLCJ1c2VySWQiOjEsInJvbGUiOiJVU0VSIiwiaWF0IjoxNzk2MzgwMDQ2LCJleHAiOjE3OTYzODAzNDZ9.8oYjm4wUd-L2H7arNDfHbaQ9RUS_a6Cumw-U9TOIrGU",
-//     "refreshToken": "phnAXyUjb1RGQ5cn04NBSiXD0bGKwwoNJASJ8-E8tpo",
-//     "user": {
-//         "id": 1,
-//         "email": "admin@gmail.com",
-//         "role": "USER"
-//     },
-//     "expiresIn": 300,
-//     "tokenType": "Bearer"
-// }
-
-// {
-//     "email":"Ram@gmail.com",
-//     "password": "Ram@12345"
-// }
-
-// {
-//     "statusCode": 200,
-//     "status": "SUCCESS",
-//     "message": "Login successful",
-//     "accessToken": "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJSYW1AZ21haWwuY29tIiwidXNlcklkIjoyLCJyb2xlIjoiVVNFUiIsImlhdCI6MTc5NjM4MDA4OSwiZXhwIjoxNzk2MzgwMzg5fQ.POpX0GnjrGVafRhCTJrN7j9b0eQixTcuzxG6N-twOQY",
-//     "refreshToken": "SS_RIzokzW7_lFz2GCkC5eexBMeHgy0pTY2S7ZdtgNY",
-//     "user": {
-//         "id": 2,
-//         "email": "Ram@gmail.com",
-//         "role": "USER"
-//     },
-//     "expiresIn": 300,
-//     "tokenType": "Bearer"
-// }
+//use info when something important happens successfully!
+//WARN — Something unexpected, but the application can continue
+//ERROR — Something has failed
+//DEBUG — Detailed information useful during development

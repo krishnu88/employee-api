@@ -1,3 +1,5 @@
+//this class intercepts incoming requests,checks whether Jwt was provided,validates it and tells spring security who the authenticated user is!
+
 package com.example.employee_api.config;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -13,6 +15,7 @@ import com.example.employee_api.service.JwtService;
 
 import java.io.IOException;
 //OncePerRequestFilter is a spring provided class that makes it easier to implement a custom filter that runs once per request dispatch.
+//registering a security checkpoint in your application's request-processing pipeline
 @Component 
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
     //dependency injection using constructor
@@ -27,6 +30,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             String authHeader=request.getHeader("Authorization"); //will read value of header and store inside authHeader
             //if auth header is empty or does not start with Bearer then execute if condition inside block
             if(authHeader==null || !authHeader.startsWith("Bearer ")){
+                        //i have finished my work; you can continue with other filters in the sequence
                       filterChain.doFilter(request, response);
                       return;
             }
@@ -47,6 +51,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 SecurityContextHolder.getContext().setAuthentication(authentication);
             }
             filterChain.doFilter(request, response);
+
 
     }
     
